@@ -6,6 +6,8 @@
 
 ### *by Betty López*
 
+**Hogar Que Sana by Betty LLC** · Empresa registrada
+
 **La casa editorial de Betty · Revista digital de lujo**
 
 [hogarquesana.com](https://hogarquesana.com) · [@hogar_que_sana](https://www.instagram.com/hogar_que_sana) · [YouTube](https://www.youtube.com/@hogar_que_sana)
@@ -70,6 +72,10 @@ Esta es la **versión buena y vigente** de [hogarquesana.com](https://hogarquesa
 
 *Hogar Que Sana — volver a ti, una página a la vez.*
 
-**by Betty**
+**Hogar Que Sana by Betty LLC**
+
+## Licencia
+
+Copyright © 2026 **Hogar Que Sana by Betty LLC**, empresa registrada. Software propietario, todos los derechos reservados. Nadie puede copiar, usar, modificar, distribuir ni crear derivados sin permiso escrito. Los royalties y el ownership son 100% de Hogar Que Sana by Betty LLC. Sin licencia open source. Ver [LICENSE](LICENSE).
 
 </div>
