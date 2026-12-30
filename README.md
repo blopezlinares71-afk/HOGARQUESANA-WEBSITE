@@ -56,7 +56,7 @@ Esta es la **versión buena y vigente** de [hogarquesana.com](https://hogarquesa
 - `admin/` — dashboard privado: Resumen, Analytics, Productos, Noticias, Galerías, Newsletter y Ajustes, con menú a la izquierda y casita de entrada desde la página.
   - APIs públicas: `/admin/api/products.php` · `/admin/api/news.php` · `/admin/api/gallery.php` · `/admin/api/settings.php`
   - Google Tag Manager `GTM-PQ9PCW8B` y analytics propio en `/admin/analytics.js`.
-  - **Nunca en este repo:** `config.php`, `setup.php`, datos reales de suscriptoras o campañas, claves de Resend, manual privado ni fotos privadas. Solo ejemplos vacíos.
+  - **Nunca en este repo:** `config.php`, `setup.php`, datos reales de suscriptoras o campañas, claves de Resend, fotos privadas. Solo ejemplos vacíos.
 
 ## Cómo publicar una nueva edición
 
@@ -110,6 +110,7 @@ flowchart LR
 
 ## Documentación de la casa
 
+- [Manual de marca completo](docs/manual-de-marca/README.md)
 - [Manual de marca resumido](docs/manual-de-marca.md)
 - [Guía del dashboard](docs/guia-admin.md)
 - [Newsletter, Noticias y Galerías](docs/newsletter-noticias-galerias.md)
