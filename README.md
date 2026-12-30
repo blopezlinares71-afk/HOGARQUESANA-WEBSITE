@@ -79,3 +79,49 @@ Esta es la **versión buena y vigente** de [hogarquesana.com](https://hogarquesa
 Copyright © 2026 **Hogar Que Sana by Betty LLC**, empresa registrada. Software propietario, todos los derechos reservados. Nadie puede copiar, usar, modificar, distribuir ni crear derivados sin permiso escrito. Los royalties y el ownership son 100% de Hogar Que Sana by Betty LLC. Sin licencia open source. Ver [LICENSE](LICENSE).
 
 </div>
+
+---
+
+## Arquitectura de la casa
+
+```mermaid
+flowchart LR
+  V[Visitante] --> P[index.html · revista]
+  P --> A1[/admin/api/products.php/]
+  P --> A2[/admin/api/news.php/]
+  P --> A3[/admin/api/gallery.php/]
+  P --> N[Newsletter]
+  B[Betty · dashboard privado] --> D[admin/]
+  D --> DB[(Datos protegidos en hosting)]
+  D --> R[Resend · cartas editoriales]
+  G[Lentes Meta de mamá] --> M[Meta AI en Android]
+  M --> U[Enlace privado de subida]
+  U --> D
+```
+
+| Capa | Qué vive ahí | Regla |
+|---|---|---|
+| Revista pública | `index.html`, assets en `/assets/` del hosting | Portada intacta; internas edge to edge |
+| Dashboard | `admin/` PHP con menú izquierdo | Solo Betty; datos nunca en Git |
+| APIs públicas | productos, noticias, galería pública, ajustes | Solo contenido activo/público |
+| Newsletter | registro, plantillas, marcos, envíos, unsubscribe | Consentimiento y baja personal siempre |
+| Galerías | fotos privadas por defecto | Pública solo si Betty la marca |
+| Analítica | GTM `GTM-PQ9PCW8B` + analytics propio | Sin IP en claro ni cookies de terceros |
+
+## Documentación de la casa
+
+- [Manual de marca resumido](docs/manual-de-marca.md)
+- [Guía del dashboard](docs/guia-admin.md)
+- [Newsletter, Noticias y Galerías](docs/newsletter-noticias-galerias.md)
+- [Publicar con respaldo](docs/publicar.md)
+- [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [Cambios](CHANGELOG.md) · [Licencia](LICENSE)
+
+## Calidad automática
+
+Cada cambio pasa validación de HTML y PHP en GitHub Actions, sin desplegar nada. Publicar en hogarquesana.com siempre es manual, con snapshot y respaldo, siguiendo [docs/publicar.md](docs/publicar.md).
+
+<div align="center">
+
+*Edición state of the art · Hogar Que Sana by Betty LLC*
+
+</div>
