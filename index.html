@@ -1616,6 +1616,57 @@ h1,h2,h3,h4,p,li,span,b,a,button,label,td,th{overflow-wrap:break-word}
   .tarjeta-receta .acciones{padding-top:4px!important}
   .tarjeta-receta .acciones .btn-linea{min-height:28px!important;padding:5px 3px!important;font-size:9px!important;letter-spacing:.08em!important}
 }
+
+/* finanzas-portadas-v20261230: portada de marca visible, tarjeta no gigante */
+#rejillaFormatos{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;grid-auto-rows:auto!important}
+.tarjeta-finanza{padding:18px!important;height:auto!important}
+.tarjeta-finanza .portada-t{width:min(68%,230px)!important;aspect-ratio:2/3!important;margin:0 auto 14px!important;background:#F6EFE0!important;border:1px solid var(--dorado)!important;display:block!important;overflow:hidden!important}
+.tarjeta-finanza .portada-t img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:0!important;display:block!important}
+.tarjeta-finanza h4{min-height:0!important;font-size:19px!important}
+.tarjeta-finanza .acciones{min-height:0!important}
+@media (max-width:980px){#rejillaFormatos{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:700px){
+  #rejillaFormatos{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .tarjeta-finanza{padding:12px!important}
+  .tarjeta-finanza .portada-t{width:min(82%,150px)!important;margin-bottom:10px!important}
+  .tarjeta-finanza h4{font-size:16px!important}
+  .tarjeta-finanza p{font-size:13.5px!important}
+  .tarjeta-finanza .acciones .btn-linea{min-height:44px!important;padding:10px 6px!important;font-size:10px!important;letter-spacing:.1em!important}
+}
+
+/* universo-reducido-v20261230: seccion dentro del viewport, tarjetas pequenas */
+#universo{padding-top:54px!important;padding-bottom:58px!important}
+#universo .wrap{max-width:1180px!important;margin:auto!important}
+#universo .grupo-u{margin-bottom:10px!important}
+#universo .grupo-u-boton{min-height:58px!important;padding:10px 16px!important;gap:12px!important}
+#universo .grupo-u-icono{width:42px!important;height:42px!important}
+#universo .grupo-u-icono svg{width:24px!important;height:24px!important}
+#universo .grupo-u-nombre{font-size:17px!important}
+#universo .grupo-u-nombre small{font-size:15px!important}
+#universo .cuadros{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+#universo .grupo-u.abierto .cuadros{padding-top:12px!important;padding-bottom:4px!important}
+#universo .tarjeta-u{aspect-ratio:auto!important;min-height:188px!important;height:100%!important;padding:16px!important}
+#universo .tarjeta-u::after{inset:6px!important}
+#universo .tarjeta-u .n{font-size:16px!important}
+#universo .tarjeta-u .icono{width:42px!important;height:42px!important;margin:10px 0 0!important}
+#universo .tarjeta-u .icono svg{width:24px!important;height:24px!important}
+#universo .tarjeta-u h3{font-size:15.5px!important;line-height:1.28!important;margin:10px 0 5px!important}
+#universo .tarjeta-u p{font-size:12.5px!important;line-height:1.45!important;display:-webkit-box!important;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden!important}
+#universo .tarjeta-u .flecha{width:18px!important;height:18px!important;top:14px!important;right:14px!important}
+@media (max-width:980px){#universo .cuadros{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (max-width:700px){
+  #universo{padding-top:40px!important;padding-bottom:44px!important}
+  #universo .grupo-u-boton{min-height:54px!important;padding:9px 12px!important}
+  #universo .grupo-u-icono{width:38px!important;height:38px!important}
+  #universo .grupo-u-nombre{font-size:14.5px!important;letter-spacing:.06em!important}
+  #universo .grupo-u-nombre small{font-size:14px!important}
+  #universo .cuadros{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  #universo .tarjeta-u{min-height:154px!important;padding:10px!important}
+  #universo .tarjeta-u .icono{width:34px!important;height:34px!important;margin-top:7px!important}
+  #universo .tarjeta-u .icono svg{width:20px!important;height:20px!important}
+  #universo .tarjeta-u h3{font-size:12.5px!important;margin:8px 0 4px!important}
+  #universo .tarjeta-u p{font-size:11.5px!important;line-height:1.4!important;-webkit-line-clamp:4}
+}
 </style>
 <meta name="google-site-verification" content="uh1GOJNrcOSWjX6lCx27jNVG7h3Z-3ZJ51GgA0GpAqA" />
 <link rel="canonical" href="https://www.hogarquesana.com/">
@@ -4491,8 +4542,9 @@ function tarjetaProducto(p,conCarrito){
   if(p.id==='app-tveo')acciones+='<a class="btn-linea" href="#/tveo">Conocer Tveo</a>';
   var precio=p.gratis?'<div class="precio-t">Gratis</div>'
     :(p.precio!=null?'<div class="precio-t">'+dinero(p.precio)+(p.precioRegular?' <span style="font-size:18px;color:var(--suave);text-decoration:line-through">'+dinero(p.precioRegular)+'</span>':'')+'</div>':'<div class="precio-t" aria-hidden="true"></div>');
-  return '<article class="tarjeta">'
-    +(p.portada?'<div class="portada-t"><img src="'+p.portada+'" alt="Portada de '+esc(p.nombre)+'" loading="lazy"></div>':'<div class="portada-t"><div class="icono-t"><svg><use href="#'+(p.icono||'i-libro')+'"/></svg></div></div>')
+  var esFinanza=(p.id.indexOf('fmt-')===0||p.id==='kit-hogar-en-orden');
+  return '<article class="tarjeta'+(esFinanza?' tarjeta-finanza':'')+'">'
+    +(p.portada?'<div class="portada-t"><img src="'+p.portada+(esFinanza?'?v=20261230fin':'')+'" alt="Portada de '+esc(p.nombre)+'" width="1200" height="1800" loading="'+(esFinanza?'eager':'lazy')+'" decoding="async"></div>':'<div class="portada-t"><div class="icono-t"><svg><use href="#'+(p.icono||'i-libro')+'"/></svg></div></div>')
     +'<span class="cat">'+esc(catTienda[p.cat]||p.cat)+'</span><h4>'+esc(p.nombre)+'</h4><p>'+esc(p.desc)+'</p>'
     +precio+'<div class="acciones">'+acciones+'</div></article>';
 }
