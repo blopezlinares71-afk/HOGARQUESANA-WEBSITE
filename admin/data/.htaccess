@@ -1,0 +1,6 @@
+# Datos privados del admin: sin acceso web directo.
+Require all denied
+<FilesMatch ".*">
+    Require all denied
+</FilesMatch>
+Options -Indexes
