@@ -1,0 +1,10 @@
+admin/config.php
+admin/setup.php
+admin/data/*.json
+!admin/data/*.example.json
+admin/data/manual/
+admin/data/gallery/
+admin/uploads/*
+!admin/uploads/.htaccess
+INSTALL.md
+*.bak

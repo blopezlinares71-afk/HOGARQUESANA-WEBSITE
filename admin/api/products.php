@@ -23,7 +23,7 @@ foreach (hqs_products() as $product) {
         'description' => (string)($product['description'] ?? ''),
         'price' => $product['price'] ?? null,
         'amazon_url' => (string)($product['amazon_url'] ?? ''),
-        'cover_url' => (string)($product['cover_url'] ?? ''),
+        'cover_url' => hqs_absolute_cover_url((string)($product['cover_url'] ?? '')),
         'format' => (string)($product['format'] ?? ''),
         'order' => (int)($product['order'] ?? 0),
     ];
