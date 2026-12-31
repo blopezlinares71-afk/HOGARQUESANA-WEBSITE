@@ -287,7 +287,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'El link debe ser de Amazon (amazon.com o a.co), o déjalo vacío si está pendiente.';
         } elseif ($coverUrl !== '' && !preg_match('#^https://#i', $coverUrl)
             && strpos($coverUrl, 'uploads/') !== 0
-            && strpos($coverUrl, '/admin/uploads/') !== 0) {
+            && strpos($coverUrl, '/admin/uploads/') !== 0
+            && strpos($coverUrl, '/assets/') !== 0) {
             $error = 'La portada por URL debe empezar con https://.';
         } else {
             [$uploadedUrl, $uploadError] = hqs_handle_cover_upload();
@@ -309,17 +310,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $n++;
                     }
                 }
-                $product = [
+                $existingProduct = [];
+                foreach ($products as $existing) {
+                    if (($existing['id'] ?? '') === $id) { $existingProduct = $existing; break; }
+                }
+                $num = function ($key) {
+                    $raw = trim((string)($_POST[$key] ?? ''));
+                    return $raw === '' ? null : (float)str_replace(',', '.', $raw);
+                };
+                $url = function ($key) use ($existingProduct) {
+                    $raw = trim((string)($_POST[$key] ?? ''));
+                    if ($raw === '') { return ''; }
+                    return preg_match('#^https://#i', $raw) || strpos($raw, '/assets/') === 0 ? $raw : (string)($existingProduct[$key] ?? '');
+                };
+                /* Una sola base de datos: se conservan todos los campos del
+                   producto y se actualizan los del formulario. */
+                $product = array_merge($existingProduct, [
                     'id' => $id,
                     'title' => $title,
                     'description' => trim((string)($_POST['description'] ?? '')),
                     'price' => $priceRaw === '' ? null : (float)str_replace(',', '.', $priceRaw),
+                    'regular_price' => $num('regular_price'),
                     'amazon_url' => $amazonUrl,
+                    'kindle_url' => $url('kindle_url'),
+                    'kindle_price' => $num('kindle_price'),
+                    'stripe_url' => $url('stripe_url'),
+                    'pdf_url' => $url('pdf_url'),
+                    'pdf_text' => trim((string)($_POST['pdf_text'] ?? '')),
                     'cover_url' => $coverUrl,
                     'format' => trim((string)($_POST['format'] ?? '')),
+                    'category' => trim((string)($_POST['category'] ?? 'libros')) ?: 'libros',
+                    'label' => trim((string)($_POST['label'] ?? '')),
+                    'note' => trim((string)($_POST['note'] ?? '')),
+                    'status_note' => trim((string)($_POST['status_note'] ?? '')),
+                    'icon' => trim((string)($_POST['icon'] ?? 'i-libro')) ?: 'i-libro',
+                    'featured' => !empty($_POST['featured']),
+                    'free' => !empty($_POST['free']),
+                    'coming_soon' => !empty($_POST['coming_soon']),
                     'order' => (int)($_POST['order'] ?? 0),
                     'active' => !empty($_POST['active']),
-                ];
+                ]);
                 $found = false;
                 foreach ($products as $i => $existing) {
                     if (($existing['id'] ?? '') === $id) {
@@ -1024,7 +1054,7 @@ if ($section === 'products') {
         }
     }
     echo '<p class="kicker">Tienda</p><h2>Administrador de productos</h2>';
-    echo '<p class="muted">La tienda de la página lee los productos activos desde <strong>api/products.php</strong>. Link de Amazon vacío = pendiente, no se inventa ninguno.</p>';
+    echo '<p class="muted">Una sola base de datos: estos productos son exactamente los de la tienda. Lo que edites aquí se refleja al instante en hogarquesana.com (portada, tienda completa y Finanzas). Link de Amazon vacío = pendiente, no se inventa ninguno.</p>';
 
     foreach ($products as $p) {
         echo '<div class="card"><div class="product-head">';
@@ -1036,7 +1066,13 @@ if ($section === 'products') {
         echo '<div>';
         echo '<span class="badge">' . (!empty($p['active']) ? 'Activo' : 'Oculto') . '</span> ';
         if (!empty($p['format'])) {
-            echo '<span class="badge">' . hqs_e($p['format']) . '</span>';
+            echo '<span class="badge">' . hqs_e($p['format']) . '</span> ';
+        }
+        if (!empty($p['category'])) {
+            echo '<span class="badge">' . hqs_e($p['category']) . '</span> ';
+        }
+        if (!empty($p['featured'])) {
+            echo '<span class="badge">Destacado en portada</span>';
         }
         echo '<h3 style="border:0;margin:10px 0 6px">' . hqs_e($p['title'] ?? '') . '</h3>';
         echo '<p class="muted">' . hqs_e($p['description'] ?? '') . '</p>';
@@ -1044,9 +1080,10 @@ if ($section === 'products') {
         if (isset($p['price']) && $p['price'] !== null && $p['price'] !== '') {
             echo ' · Precio: $' . hqs_e(number_format((float)$p['price'], 2));
         }
-        echo '<br>Amazon: ' . (!empty($p['amazon_url'])
-            ? '<a href="' . hqs_e($p['amazon_url']) . '" target="_blank" rel="noopener">' . hqs_e($p['amazon_url']) . '</a>'
-            : '<strong>Pendiente de pegar</strong>');
+        $buyUrl = (string)($p['amazon_url'] ?? '') ?: (string)($p['stripe_url'] ?? '');
+        echo '<br>Compra: ' . ($buyUrl !== ''
+            ? '<a href="' . hqs_e($buyUrl) . '" target="_blank" rel="noopener">' . hqs_e($buyUrl) . '</a>'
+            : (!empty($p['free']) ? 'Gratis por correo' : '<strong>Sin enlace de compra todavía</strong>'));
         echo '</p>';
         echo '<p><a class="btn ghost" href="index.php?section=products&edit=' . urlencode((string)$p['id']) . '">Editar</a> ';
         echo '<form method="post" style="display:inline">' . hqs_csrf_field();
@@ -1072,6 +1109,24 @@ if ($section === 'products') {
     echo '<label>Link de Amazon (vacío = pendiente)</label><input type="url" name="amazon_url" placeholder="https://a.co/..." value="' . hqs_e($form['amazon_url'] ?? '') . '">';
     echo '<label>Formato o etiqueta</label><input type="text" name="format" placeholder="Kindle, Agenda, Papel" value="' . hqs_e($form['format'] ?? '') . '">';
     echo '<label>Orden en la tienda</label><input type="number" name="order" value="' . hqs_e($form['order'] ?? 0) . '">';
+    echo '<label>Categoría en la tienda</label><select name="category">';
+    foreach (['libros' => 'Libros y agendas', 'otros' => 'Formatos y kits', 'tecnologia' => 'Tecnología'] as $catValue => $catLabel) {
+        echo '<option value="' . $catValue . '"' . (($form['category'] ?? 'libros') === $catValue ? ' selected' : '') . '>' . $catLabel . '</option>';
+    }
+    echo '</select>';
+    echo '<label>Precio regular tachado (opcional)</label><input type="number" step="0.01" min="0" name="regular_price" value="' . hqs_e($form['regular_price'] ?? '') . '">';
+    echo '<label>Link Kindle (opcional)</label><input type="url" name="kindle_url" value="' . hqs_e($form['kindle_url'] ?? '') . '">';
+    echo '<label>Precio Kindle (opcional)</label><input type="number" step="0.01" min="0" name="kindle_price" value="' . hqs_e($form['kindle_price'] ?? '') . '">';
+    echo '<label>Link de compra Stripe u otro (opcional)</label><input type="url" name="stripe_url" value="' . hqs_e($form['stripe_url'] ?? '') . '">';
+    echo '<label>Link del PDF guía (opcional)</label><input type="text" name="pdf_url" value="' . hqs_e($form['pdf_url'] ?? '') . '">';
+    echo '<label>Texto del botón PDF</label><input type="text" name="pdf_text" value="' . hqs_e($form['pdf_text'] ?? '') . '">';
+    echo '<label>Etiqueta en portada (solo destacados)</label><input type="text" name="label" value="' . hqs_e($form['label'] ?? '') . '">';
+    echo '<label>Nota en portada (solo destacados)</label><input type="text" name="note" value="' . hqs_e($form['note'] ?? '') . '">';
+    echo '<label>Nota de estado en portada</label><input type="text" name="status_note" value="' . hqs_e($form['status_note'] ?? '') . '">';
+    echo '<label>Icono (si no hay foto)</label><input type="text" name="icon" value="' . hqs_e($form['icon'] ?? 'i-libro') . '">';
+    echo '<label><input type="checkbox" name="featured" value="1"' . (!empty($form['featured']) ? ' checked' : '') . '> Destacado en la portada</label>';
+    echo '<label><input type="checkbox" name="free" value="1"' . (!empty($form['free']) ? ' checked' : '') . '> Gratis (se pide por correo)</label>';
+    echo '<label><input type="checkbox" name="coming_soon" value="1"' . (!empty($form['coming_soon']) ? ' checked' : '') . '> Muy pronto</label>';
     echo '<label>Imagen / portada del producto</label>';
     echo '<div class="cover-editor">';
     if (!empty($form['cover_url'])) {

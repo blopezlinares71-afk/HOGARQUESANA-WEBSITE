@@ -126,3 +126,7 @@ Cada cambio pasa validación de HTML y PHP en GitHub Actions, sin desplegar nada
 *Edición state of the art · Hogar Que Sana by Betty LLC*
 
 </div>
+
+## Una sola base de productos (2026-12-30)
+
+La tienda tiene **una única fuente de verdad**: `admin/data/products.json` en el servidor (20 productos, 19 activos, 3 destacados), servida por `/admin/api/products.php`. La portada (destacados), la tienda completa y Finanzas leen de esa API; el respaldo `DATOS.productos` del `index.html` se genera de esa misma base al publicar. Lo que Betty edita en el dashboard (Productos) se refleja en la web al recargar. Los datos reales (`admin/data/*.json`, `admin/config.php`) nunca van en este repo: solo el código (`admin/index.php`, `admin/api/products.php`).
