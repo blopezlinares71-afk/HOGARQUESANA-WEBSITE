@@ -810,7 +810,7 @@ body.con-vista{overflow:hidden}
 .anagrama-letras button{width:52px;height:60px;border:1px solid var(--verde);background:var(--verde);color:var(--papel);font-family:"Cormorant Garamond",serif;font-size:30px}
 .anagrama-letras button.usada{opacity:.25}
 .lienzo-letras{position:relative;border:1px solid var(--dorado);background:#FFFDF7;max-width:820px;margin:auto}
-.lienzo-letras .guia{position:absolute;inset:0;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-style:italic;color:rgba(176,141,79,.38);pointer-events:none;text-align:center;padding:20px;line-height:1.15}
+.lienzo-letras .guia{position:absolute;inset:0;display:none;place-items:center;font-family:"Cormorant Garamond",serif;font-style:italic;color:rgba(176,141,79,.38);pointer-events:none;text-align:center;padding:20px;line-height:1.15}
 .lienzo-letras canvas{display:block;width:100%;height:340px;touch-action:none;cursor:crosshair;position:relative}
 .letras-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:820px;margin:18px auto 0;flex-wrap:wrap}
 .letras-nav .actual-l{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;color:var(--verde);text-align:center;flex:1}
@@ -1097,7 +1097,7 @@ h1,h2,h3,h4,p,li,span,b,a,button,label,td,th{overflow-wrap:break-word}
   .vista-barra .donde b{font-size:13px;letter-spacing:.08em}
   .vista-cerrar{padding:10px 12px;letter-spacing:.12em;gap:7px;flex:none}
   .vista-hero-in{padding:48px 18px 40px}
-  .vista-hero h2{font-size:clamp(36px,10.5vw,54px)}
+  .vista-hero h2{font-size:clamp(30px,9vw,44px)}
   .vista-cuerpo{padding:40px 18px 60px}
   .vista-pie-in{padding:28px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));letter-spacing:.14em}
   .rejilla,.rejilla.dos{grid-template-columns:minmax(0,1fr)}
@@ -4685,23 +4685,26 @@ document.getElementById('puzzleMezclar').addEventListener('click',function(){ini
 
 /* Sopa de letras */
 var sopaIniciada=false,sopaPalabras=['PAZ','FE','LUZ','HOGAR','AMOR','CALMA','GRACIA','FAMILIA','SANAR','DIOS'];
-var sopaGrid=[],sopaN=10,sopaInicio=null,sopaEncontradas={};
+var sopaGrid=[],sopaN=10,sopaInicio=null,sopaEncontradas={},sopaMarcadas={};
 function nuevaSopa(){
-  sopaIniciada=true;sopaInicio=null;sopaEncontradas={};
+  sopaIniciada=true;sopaInicio=null;sopaEncontradas={};sopaMarcadas={};
   var letras='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
-  sopaGrid=Array.from({length:sopaN},function(){return Array.from({length:sopaN},function(){return letras[Math.floor(Math.random()*letras.length)];});});
+  sopaGrid=Array.from({length:sopaN},function(){return Array.from({length:sopaN},function(){return '';});});
   var dirs=[[0,1],[1,0],[1,1]];
   sopaPalabras.forEach(function(pal){
-    for(var intento=0;intento<200;intento++){
+    for(var intento=0;intento<300;intento++){
       var d=dirs[Math.floor(Math.random()*dirs.length)];
       var maxX=sopaN-(d[0]?pal.length:1),maxY=sopaN-(d[1]?pal.length:1);
       if(maxX<0||maxY<0)continue;
       var x=Math.floor(Math.random()*(maxX+1)),y=Math.floor(Math.random()*(maxY+1)),ok=true;
-      for(var i=0;i<pal.length;i++){var c=sopaGrid[x+d[0]*i][y+d[1]*i];}
+      for(var i=0;i<pal.length;i++){var c=sopaGrid[x+d[0]*i][y+d[1]*i];if(c&&c!==pal[i]){ok=false;break;}}
+      if(!ok)continue;
       for(var i2=0;i2<pal.length;i2++)sopaGrid[x+d[0]*i2][y+d[1]*i2]=pal[i2];
       break;
     }
   });
+  for(var a=0;a<sopaN;a++)for(var b=0;b<sopaN;b++)
+    if(!sopaGrid[a][b])sopaGrid[a][b]=letras[Math.floor(Math.random()*letras.length)];
   pintarSopa();
 }
 function pintarSopa(){
@@ -4710,7 +4713,8 @@ function pintarSopa(){
   var html='';
   for(var x=0;x<sopaN;x++)for(var y=0;y<sopaN;y++){
     var marcada=sopaInicio&&sopaInicio[0]===x&&sopaInicio[1]===y;
-    html+='<button type="button" class="sopa-celda'+(marcada?' marcada':'')+'" data-x="'+x+'" data-y="'+y+'">'+sopaGrid[x][y]+'</button>';
+    var enc=sopaMarcadas[x+','+y];
+    html+='<button type="button" class="sopa-celda'+(marcada?' marcada':'')+(enc?' encontrada':'')+'" data-x="'+x+'" data-y="'+y+'">'+sopaGrid[x][y]+'</button>';
   }
   tab.innerHTML=html;
   tab.querySelectorAll('.sopa-celda').forEach(function(b){
@@ -4734,15 +4738,11 @@ function tocarSopa(x,y){
   if(!(dx===0||dy===0||Math.abs(x-x0)===Math.abs(y-y0))){pintarSopa();return;}
   var palabra='';
   for(var i=0;i<=pasos;i++)palabra+=sopaGrid[x0+dx*i][y0+dy*i];
-  if(sopaPalabras.indexOf(palabra)>=0&&!sopaEncontradas[palabra]){
-    sopaEncontradas[palabra]=true;
-    pintarSopa();
-    var tab=document.getElementById('tableroSopa');
-    for(var j=0;j<=pasos;j++){
-      var celda=tab.querySelector('[data-x="'+(x0+dx*j)+'"][data-y="'+(y0+dy*j)+'"]');
-      if(celda)celda.classList.add('encontrada');
-    }
-    return;
+  var alReves=palabra.split('').reverse().join('');
+  var hallada=sopaPalabras.indexOf(palabra)>=0?palabra:(sopaPalabras.indexOf(alReves)>=0?alReves:null);
+  if(hallada&&!sopaEncontradas[hallada]){
+    sopaEncontradas[hallada]=true;
+    for(var j=0;j<=pasos;j++)sopaMarcadas[(x0+dx*j)+','+(y0+dy*j)]=true;
   }
   pintarSopa();
 }
@@ -4933,14 +4933,31 @@ var letrasListas={
  ]
 };
 var lienzo=document.getElementById('lienzoLetras'),lctx=lienzo.getContext('2d');
-var trazosHechos=[],trazoActual=null;
+var trazosHechos=[],trazoActual=null,guiaActual='A';
 function dimensionarLienzo(){
   var r=lienzo.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
   lienzo.width=Math.max(2,Math.round(r.width*d));lienzo.height=Math.max(2,Math.round(r.height*d));
   redibujarLienzo();
 }
+function dibujarGuia(){
+  if(!guiaActual)return;
+  var w=lienzo.width,h=lienzo.height;
+  var size=(letrasModo==='letras'?h*0.62:h*0.27);
+  lctx.save();
+  lctx.textAlign='center';lctx.textBaseline='middle';
+  function fijarFuente(){lctx.font='italic 500 '+size+'px "Cormorant Garamond",serif';}
+  fijarFuente();
+  while(size>12&&lctx.measureText(guiaActual).width>w*0.92){size*=0.94;fijarFuente();}
+  lctx.strokeStyle='rgba(176,141,79,.65)';
+  lctx.lineWidth=Math.max(2,size*0.045);
+  lctx.lineCap='round';
+  lctx.setLineDash([0.1,Math.max(4,size*0.085)]);
+  lctx.strokeText(guiaActual,w/2,h/2);
+  lctx.restore();
+}
 function redibujarLienzo(){
   lctx.clearRect(0,0,lienzo.width,lienzo.height);
+  dibujarGuia();
   lctx.strokeStyle='#571E28';lctx.lineCap='round';lctx.lineJoin='round';
   var d=Math.min(2,devicePixelRatio||1);
   lctx.lineWidth=5*d;
@@ -4958,7 +4975,8 @@ function pintarLetra(){
   var item=lista[letraIdx];
   var guia=document.getElementById('guiaLetras');
   guia.textContent=item.guia;
-  guia.style.fontSize=letrasModo==='letras'?'220px':(item.guia.length>10?'64px':'84px');
+  guiaActual=item.guia;
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){redibujarLienzo();});
   document.getElementById('actualLetras').textContent=item.nombre+' · '+(letraIdx+1)+' / '+lista.length;
   document.getElementById('estadoLetras').textContent='';
   trazosHechos=[];trazoActual=null;
@@ -4988,7 +5006,9 @@ lienzo.addEventListener('pointerdown',function(e){
 });
 lienzo.addEventListener('pointermove',function(e){
   if(!trazoActual)return;
-  trazoActual.push(puntoLienzo(e));
+  var evs=(e.getCoalescedEvents?e.getCoalescedEvents():[e]);
+  if(!evs.length)evs=[e];
+  evs.forEach(function(ev){trazoActual.push(puntoLienzo(ev));});
   redibujarLienzo();
 });
 function finTrazo(){
